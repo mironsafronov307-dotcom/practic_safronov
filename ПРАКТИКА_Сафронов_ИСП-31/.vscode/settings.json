@@ -1,0 +1,13 @@
+{
+  // Использует системный Python (тот же, что вызван в терминале)
+  "python.defaultInterpreterPath": "C:\\Users\\miron\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\\python.exe",
+
+  // Пути, которые Pylance будет сканировать (включая site-packages venv и корень проекта)
+  "python.analysis.extraPaths": [
+    "${workspaceFolder}",
+    "${workspaceFolder}\\.venv\\Lib\\site-packages"
+  ],
+
+  // Немного более строгий анализ — полезно для подсказок типов
+  "python.analysis.typeCheckingMode": "basic"
+}

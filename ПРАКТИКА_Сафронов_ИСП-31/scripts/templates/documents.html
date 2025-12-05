@@ -1,0 +1,56 @@
+{% extends 'layout.html' %}
+{% block title %}Список документов{% endblock %}
+
+{% block content %}
+<h2>Список документов</h2>
+
+{% if show_admin_actions %}
+  <!-- Кнопка “Добавить документ” только для админа -->
+  <a href="{{ url_for('create_document') }}" class="btn btn-primary mb-3">Добавить документ</a>
+{% endif %}
+
+<table class="table table-hover">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Заголовок</th>
+            <th>Владелец</th>
+            <th>Дата создания</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for doc in documents %}
+        <tr>
+            <td>{{ doc.id }}</td>
+            <td>{{ doc.title }}</td>
+            <td>{{ doc.owner.username }}</td>
+            <td>{{ doc.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>
+                <!-- Кнопка “Просмотреть” для всех -->
+                <a href="{{ url_for('view_document', doc_id=doc.id) }}" class="btn btn-sm btn-outline-secondary">
+                    Просмотреть
+                </a>
+
+                {% if show_admin_actions %}
+                  <!-- Только для админа: редактировать и удалить -->
+                  <a href="{{ url_for('edit_document', doc_id=doc.id) }}" class="btn btn-sm btn-outline-success">Редактировать</a>
+                  <form 
+                    action="{{ url_for('delete_document', doc_id=doc.id) }}" 
+                    method="POST" 
+                    style="display:inline"
+                    onsubmit="return confirm('Удалить документ {{ doc.title }}?');"
+                  >
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Удалить</button>
+                  </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="5" class="text-center">Документов нет.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

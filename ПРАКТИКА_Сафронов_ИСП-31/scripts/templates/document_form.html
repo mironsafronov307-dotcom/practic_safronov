@@ -1,0 +1,85 @@
+{# templates/document_form.html #}
+{% extends 'layout.html' %}
+{% block title %}
+  {% if action == 'create' %}Новый документ{% else %}Редактировать документ{% endif %}
+{% endblock %}
+
+{% block content %}
+  <h2>
+    {% if action == 'create' %}Создать документ{% else %}Редактировать документ{% endif %}
+  </h2>
+
+  <form 
+    method="POST" 
+    action="{% if action == 'create' %}
+               {{ url_for('create_document') }}
+             {% else %}
+               {{ url_for('edit_document', doc_id=document.id) }}
+             {% endif %}"
+  >
+    <div class="mb-3">
+      <label for="title" class="form-label">Заголовок</label>
+      <input 
+        type="text" 
+        class="form-control" 
+        id="title" 
+        name="title" 
+        value="{{ document.title if document else '' }}" 
+        required
+      >
+    </div>
+
+    <div class="mb-3">
+      <label for="content" class="form-label">Содержимое</label>
+      <textarea 
+        class="form-control" 
+        id="content" 
+        name="content" 
+        rows="6" 
+        required
+      >{{ document.content if document else '' }}</textarea>
+    </div>
+
+    <hr>
+    <p>Выберите существующего пользователя или введите ФИО нового:</p>
+
+    <div class="mb-3">
+      <label for="user_id" class="form-label">Существующий пользователь</label>
+      <select class="form-select" id="user_id" name="user_id">
+        <option value="">— Не выбирать —</option>
+        {% for user in users %}
+          <option value="{{ user.id }}"
+            {% if document and document.user_id == user.id and not form_owner_name %}selected{% endif %}
+          >
+            {{ user.username }} ({{ user.role }})
+          </option>
+        {% endfor %}
+      </select>
+      <div class="form-text">
+        Если вы хотите «привязать» документ к уже существующему пользователю, выберите его здесь.
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label for="owner_name" class="form-label">ФИО нового пользователя</label>
+      <input
+        type="text"
+        class="form-control"
+        id="owner_name"
+        name="owner_name"
+        placeholder="Введите ФИО, если нужно создать нового пользователя"
+        value="{% if document %}{{ document.owner.username }}{% endif %}"
+      >
+      <div class="form-text">
+        Если вы вводите сюда ФИО, оно имеет приоритет над выбором из списка.  
+        Новый пользователь будет создан с ролью «user» и паролем по умолчанию.
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+      {% if action == 'create' %}Создать{% else %}Сохранить{% endif %}
+    </button>
+    <a href="{% if current_user.role == 'admin' %}{{ url_for('view_all_documents') }}{% else %}{{ url_for('view_my_documents') }}{% endif %}"
+       class="btn btn-secondary ms-2">Отмена</a>
+  </form>
+{% endblock %}
